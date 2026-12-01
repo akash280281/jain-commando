@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="जैन कमांडो" />
+  <title>आप और हम टीम • जैन कमांडो</title>
+  <style>
+    :root {
+      --primary: #e65100;
+      --primary-dark: #bf360c;
+      --green: #1b5e20;
+      --blue: #1565c0;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1a1a1a; padding-bottom: 78px; }
+    .topbar {
+      background: linear-gradient(135deg, #bf360c, #e65100);
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .topbar small { font-size: 11px; opacity: 0.9; display: block; }
+    .logout-btn {
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4);
+      color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 18px;
+      border-top: 5px solid var(--primary); padding: 28px 22px; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .input {
+      width: 100%; padding: 13px 14px; border: 1.5px solid #d0d7de; border-radius: 11px;
+      font-size: 15px; margin-bottom: 12px; outline: none; background: #fff;
+    }
+    .input:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 11px; font-size: 15px;
+      font-weight: 800; color: #fff; background: var(--primary); cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-green { background: var(--green); }
+    .btn-blue { background: var(--blue); }
+    .btn-sm { padding: 8px 12px; font-size: 12.5px; border-radius: 8px; width: auto; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .id-card {
+      background: linear-gradient(135deg, #fff8e1, #ffe0b2);
+      border: 1.5px solid #ffb74d; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    }
+    .badge-orange { background: #fff3e0; color: #e65100; }
+    .badge-green { background: #e8f5e9; color: #1b5e20; }
+    .badge-blue { background: #e3f2fd; color: #1565c0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: #fff; border-radius: 11px; padding: 12px; border: 1px solid #eee;
+    }
+    .stat-box small { color: #555; font-size: 11.5px; display: block; }
+    .stat-box strong { font-size: 18px; display: block; margin-top: 2px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid #e0e0e0; display: flex; z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      flex: 1; text-align: center; padding: 9px 4px; font-size: 11px; font-weight: 700;
+      color: #666; border: none; background: transparent; cursor: pointer;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item span { display: block; font-size: 18px; margin-bottom: 2px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .err { color: #c62828; font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- 1. लॉगिन स्क्रीन -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div style="font-size:48px; margin-bottom:6px;">🙏</div>
+    <h2 style="margin:0 0 4px; font-size:22px; font-weight:900;">आप और हम टीम • जैन कमांडो</h2>
+    <p style="margin:0 0 18px; color:#555; font-size:13px;">अपने पंजीकृत मोबाइल नंबर से प्रवेश करें</p>
+    <input id="mobileInput" class="input" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर लिखें" />
+    <button id="loginBtn" class="btn" onclick="handleLogin()">🔒 प्रवेश करें</button>
+    <div id="loginError" class="err"></div>
+    <p style="margin:14px 0 0; font-size:11.5px; color:#777;">iPhone पर ऐप जैसा उपयोग करने के लिए Safari में <b>Share ➔ Add to Home Screen</b> चुनें</p>
+  </div>
+</div>
+
+<!-- 2. मुख्य ऐप स्क्रीन -->
+<div id="appScreen" class="hidden">
+  <div class="topbar">
+    <div>
+      <h1>🙏 आप और हम टीम • जैन कमांडो</h1>
+      <small id="topUserSub">सदस्य पोर्टल</small>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()">लॉगआउट</button>
+  </div>
+
+  <div class="container">
+    <!-- टैब 1: होम & कार्ड -->
+    <div id="tabHome">
+      <div class="id-card" id="memberIdCard"></div>
+      <div id="homeConfirmBox"></div>
+      <div class="card">
+        <div class="row-between">
+          <strong style="font-size:15px; color:var(--primary-dark);">📢 त्वरित सूचना एवं विहार झलक</strong>
+          <button class="btn btn-sm" onclick="loadAllData()">🔄 रिफ्रेश</button>
+        </div>
+        <div id="homeViharPreview" style="margin-top:8px; font-size:13px; color:#333;">लोड हो रहा है...</div>
+      </div>
+    </div>
+
+    <!-- टैब 2: लाइव मुनि विहार -->
+    <div id="tabVihar" class="hidden">
+      <h3 style="margin:0 0 10px; color:var(--primary-dark);">🚶 लाइव मुनि विहार एवं पड़ाव</h3>
+      <div id="viharList">लोड हो रहा है...</div>
+    </div>
+
+    <!-- टैब 3: मेरा लेज़र / कोष -->
+    <div id="tabLedger" class="hidden">
+      <div id="ledgerContent">लोड हो रहा है...</div>
+    </div>
+
+    <!-- टैब 4: स्मार्ट निर्देशिका -->
+    <div id="tabDirectory" class="hidden">
+      <h3 style="margin:0 0 10px; color:var(--primary-dark);">📖 टीम सदस्य एवं समाज निर्देशिका</h3>
+      <input id="dirSearch" class="input" type="text" placeholder="🔍 नाम, शहर या पद खोजें..." oninput="renderDirectory()" />
+      <div id="directoryList">लोड हो रहा है...</div>
+    </div>
+  </div>
+
+   window.onerror = function(msg, src, line) {
+    var e = document.getElementById("loginError");
+    if (e) e.textContent = "JS Error (Line " + line + "): " + msg;
+  };
+
+  let currentUser = null;
+  let allMembers = [];
+  let allExpenses = [];
+  let allCollections = [];
+  let allVihars = [];
+
+  function headers() {
+    return {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    };
+  }
+
+  function isTopFour(padStr) {
+    const p = (padStr || "").toLowerCase();
+    return p.includes("अध्यक्ष") || p.includes("adhyaksh") ||
+           p.includes("महामंत्री") || p.includes("mahamantri") ||
+           p.includes("कोषाध्यक्ष") || p.includes("koshadhyaksh") || p.includes("treasurer") ||
+           p.includes("संरक्षक") || p.includes("sanrakshak");
+  }
+
+  function isApprover(padStr) {
+    const p = (padStr || "").toLowerCase();
+    return p.includes("अध्यक्ष") || p.includes("adhyaksh") ||
+           p.includes("महामंत्री") || p.includes("mahamantri");
+  }
+
+  function isTreasurer(padStr) {
+    const p = (padStr || "").toLowerCase();
+    return p.includes("कोषाध्यक्ष") || p.includes("koshadhyaksh") || p.includes("treasurer");
+  }
+
+  async function sbGet(path) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: headers() });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  }
+
+  async function sbPatch(path, body) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: "PATCH", headers: headers(), body: JSON.stringify(body)
+    });
+    return res.ok;
+  }
+
+  async function sbPost(path, body) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: "POST", headers: headers(), body: JSON.stringify(body)
+    });
+    return res.ok;
+  }
+
+  async function handleLogin() {
+    const mob = (document.getElementById("mobileInput").value || "").replace(/\D/g, "").slice(-10);
+    const errEl = document.getElementById("loginError");
+    const btn = document.getElementById("loginBtn");
+    errEl.textContent = "";
+
+    if (mob.length !== 10) {
+      errEl.textContent = "कृपया सही 10 अंकों का मोबाइल नंबर लिखें।";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "जाँच हो रही है...";
+    try {
+      const rows = await sbGet("team_members?select=*");
+      const matched = (rows || []).find(r => {
+        const c1 = String(r.contact_number || "").replace(/\D/g, "").slice(-10);
+        const c2 = String(r.mobile || "").replace(/\D/g, "").slice(-10);
+        return c1 === mob || c2 === mob;
+      });
+      if (!matched) {
+        errEl.textContent = "यह मोबाइल नंबर टीम सूची में पंजीकृत नहीं है।";
+      } else {
+        currentUser = matched;
+        try { localStorage.setItem("jc_iphone_user", JSON.stringify(currentUser)); } catch (_) {}
+        enterApp();
+      }
+    } catch (e) {
+      errEl.textContent = "त्रुटि: " + (e.message || e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔒 प्रवेश करें";
+    }
+  }
+
+  function handleLogout() {
+    try { localStorage.removeItem("jc_iphone_user"); } catch (_) {}
+    currentUser = null;
+    document.getElementById("appScreen").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  }
+
+  function switchTab(name) {
+    ["Home", "Vihar", "Ledger", "Directory"].forEach(t => {
+      document.getElementById("tab" + t).classList.toggle("hidden", t !== name);
+      document.getElementById("nav" + t).classList.toggle("active", t === name);
+    });
+  }
+
+  async function enterApp() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    document.getElementById("topUserSub").textContent = (currentUser.sadasya_name || "") + " • " + (currentUser.pad || "सदस्य");
+    renderIdCard();
+    await loadAllData();
+  }
+
+  function renderIdCard() {
+    const u = currentUser;
+    document.getElementById("memberIdCard").innerHTML = `
+      <div class="row-between">
+        <div>
+          <span class="badge badge-orange">${u.pad || "सदस्य"}</span>
+          <h3 style="margin:6px 0 2px; font-size:19px; color:#bf360c;">${u.sadasya_name || ""}</h3>
+          <div style="font-size:13px; color:#4e342e;">📍 ${u.city || u.address || "ग्वालियर"} &nbsp;|&nbsp; 📞 ${u.contact_number || ""}</div>
+          ${u.blood_group ? `<div style="font-size:12px; margin-top:4px; color:#b71c1c; font-weight:700;">🩸 ब्लड ग्रुप: ${u.blood_group}</div>` : ""}
+        </div>
+        <div style="font-size:38px;">🪪</div>
+      </div>
+    `;
+  }
+
+  async function loadAllData() {
+    try {
+      const [members, expenses, collections, vihars] = await Promise.all([
+        sbGet("team_members?select=*&order=sadasya_name.asc").catch(() => []),
+        sbGet("team_expenses?select=*&order=id.desc").catch(() => []),
+        sbGet("fee_collections?select=*&order=id.desc").catch(() => []),
+        sbGet("vihar_updates?select=*&order=id.desc").catch(() => [])
+      ]);
+      allMembers = members || [];
+      allExpenses = expenses || [];
+      allCollections = collections || [];
+      allVihars = vihars || [];
+
+      renderHomeConfirmAndVihar();
+      renderViharList();
+      renderLedger();
+      renderDirectory();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function renderHomeConfirmAndVihar() {
+    const myId = currentUser.id;
+    const myConfirms = allExpenses.filter(e => e.spent_by_id === myId && e.status === "PAID_BY_TREASURER");
+    const box = document.getElementById("homeConfirmBox");
+    if (myConfirms.length === 0) {
+      box.innerHTML = "";
+    } else {
+      box.innerHTML = myConfirms.map(item => `
+        <div class="card" style="background:#e8f5e9; border:1.5px solid #66bb6a;">
+          <strong style="color:#1b5e20; font-size:15px;">💸 भुगतान प्राप्ति पुष्टि (${item.expense_head || item.title})</strong>
+          <p style="margin:6px 0 10px; font-size:13px; color:#222;">
+            कोषाध्यक्ष (${item.paid_by_name || "कोषाध्यक्ष"}) द्वारा <b>₹${Math.round(item.amount || 0)}</b> [${item.payment_mode || "CASH"}] का भुगतान कर दिया गया है।
+          </p>
+          <button class="btn btn-green" onclick="confirmPayout(${item.id})">✅ Confirm (राशि प्राप्त हुई)</button>
+        </div>
+      `).join("");
+    }
+
+    const prev = document.getElementById("homeViharPreview");
+    const firstVihar = allVihars.at(0);
+    if (!firstVihar) {
+      prev.innerHTML = "वर्तमान में कोई नया विहार संदेश नहीं है।";
+    } else {
+      prev.innerHTML = `<b>${firstVihar.title || firstVihar.muni_name || "मुनि विहार सूचना"}</b><br/>${firstVihar.details || firstVihar.route || firstVihar.current_location || ""}`;
+    }
+  }
+
+  async function confirmPayout(expId) {
+    const nowStr = new Date().toLocaleString("en-IN");
+    const ok = await sbPatch("team_expenses?id=eq." + expId, {
+      status: "CLEARED",
+      received_sign: currentUser.signature_url || currentUser.sadasya_name,
+      received_at: nowStr
+    });
+    if (ok) {
+      alert("✅ भुगतान प्राप्ति की पुष्टि और आपका डिजिटल हस्ताक्षर दर्ज हो गया!");
+      await loadAllData();
+    }
+  }
+
+  function renderViharList() {
+    const el = document.getElementById("viharList");
+    if (allVihars.length === 0) {
+      el.innerHTML = `<div class="card">कोई विहार अपडेट उपलब्ध नहीं है।</div>`;
+      return;
+    }
+    el.innerHTML = allVihars.map(v => `
+      <div class="card">
+        <strong style="font-size:15px; color:var(--primary-dark);">${v.muni_name || v.title || "मुनि विहार"}</strong>
+        <p style="margin:6px 0; font-size:13px;">${v.current_location || v.route || v.details || ""}</p>
+        ${v.contact_number ? `<a href="tel:${v.contact_number}" style="color:var(--green); font-weight:700; font-size:13px;">📞 संपर्क: ${v.contact_number}</a>` : ""}
+      </div>
+    `).join("");
+  }
+
+  function renderLedger() {
+    const el = document.getElementById("ledgerContent");
+    const officer = isTopFour(currentUser.pad);
+    const myId = currentUser.id;
+
+    if (!officer) {
+      const myDeposits = allCollections.filter(c => c.member_id === myId && c.status !== "REJECTED");
+      const myExps = allExpenses.filter(e => e.spent_by_id === myId);
+      const totalDep = myDeposits.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalRec = myExps.filter(x => x.status === "CLEARED" || x.status === "PAID_BY_TREASURER")
+                             .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      el.innerHTML = `
+        <h3 style="margin:0 0 10px; color:var(--green);">📒 मेरा व्यक्तिगत लेज़र (पासबुक)</h3>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="stat-box"><small>संस्था को कुल जमा</small><strong style="color:var(--green);">₹${Math.round(totalDep)}</strong></div>
+          <div class="stat-box"><small>व्यय भुगतान प्राप्त</small><strong style="color:var(--blue);">₹${Math.round(totalRec)}</strong></div>
+        </div>
+        <div class="card" style="background:#fff8e1;">
+          <strong style="color:var(--primary-dark);">📤 अपना नया व्यय दर्ज करें</strong>
+          <input id="mExpHead" class="input" style="margin-top:8px;" value="मुनि विहार सेवा" placeholder="व्यय मद (जैसे: मुनि विहार सेवा)" />
+          <input id="mExpAmt" class="input" type="number" placeholder="राशि (₹) *" />
+          <input id="mExpDet" class="input" placeholder="विवरण / टिप्पणी" />
+          <button class="btn" onclick="submitMemberExpense()">📤 व्यय दर्ज करें</button>
+        </div>
+        <h4>📥 मेरे द्वारा जमा राशि (${myDeposits.length})</h4>
+        ${myDeposits.map(d => `
+          <div class="card">
+            <div class="row-between"><strong>${d.income_head || "वार्षिक सदस्यता शुल्क"} • ₹${Math.round(d.amount || 0)}</strong><span class="badge badge-green">${d.status === "PENDING" ? "⏳ Pending" : "✅ स्वीकृत"}</span></div>
+            <small style="color:#555;">सत्र: ${d.session || ""} | रसीद नं.: ${d.receipt_number || "-"}</small>
+).join("") || कोई जमा प्रविष्टि नहीं है।} <h4>📤 मेरे व्यय (${myExps.length})</h4> ${myExps.map(e => 
+
+${e.expense_head || e.title} • ₹${Math.round(e.amount || 0)}${e.status === "CLEARED" || e.status === "PAID_BY_TREASURER" ? "✅ राशि प्राप्त हुई" : (e.status === "APPROVED_BY_ADMIN" ? "✅ Approved" : "⏳ Pending")}
+दिनांक: ${e.expense_date || ""} ${e.paid_by_name ? "| भुगतानकर्ता: " + e.paid_by_name : ""}
+
+).join("") || कोई व्यय प्रविष्टि नहीं है।} ;
+} else {
+const validInc = allCollections.filter(c => c.status !== "REJECTED").reduce((s, x) => s + Number(x.amount || 0), 0);
+const validExp = allExpenses.filter(e => e.status === "CLEARED" || e.status === "PAID_BY_TREASURER").reduce((s, x) => s + Number(x.amount || 0), 0);
+const netBal = validInc - validExp;
+const canApp = isApprover(currentUser.pad);
+const canPay = isTreasurer(currentUser.pad);
+el.innerHTML = <h3 style="margin:0 0 10px; color:var(--green);">🏛️ कोषाध्यक्ष एवं पदाधिकारी कोष डैशबोर्ड</h3> <div class="grid-2" style="margin-bottom:12px;"> <div class="stat-box"><small>कुल आय (Income)</small><strong style="color:var(--green);">₹${Math.round(validInc)}</strong></div> <div class="stat-box"><small>कुल व्यय (Vyay)</small><strong style="color:#c62828;">₹${Math.round(validExp)}</strong></div> </div> <div class="card" style="background:#e8f5e9;"> <div class="row-between"><strong>नेट शेष कोष (Balance):</strong><strong style="font-size:20px; color:var(--green);">₹${Math.round(netBal)}</strong></div> </div> <h4>📋 सभी व्यय एवं स्वीकृति (${allExpenses.length})</h4> ${allExpenses.map(e =>
+
+
+${e.expense_head || e.title} • ₹${Math.round(e.amount || 0)}
+<span class="badge ${e.status === "CLEARED" || e.status === "PAID_BY_TREASURER" ? "badge-green" : "badge-orange"}">
+${e.status === "CLEARED" || e.status === "PAID_BY_TREASURER" ? "✅ राशि प्राप्त हुई" : (e.status === "APPROVED_BY_ADMIN" ? "✅ Approved" : "⏳ Pending Approval")}
+
+
+खर्चकर्ता: ${e.spent_by_name || ""} | 📅 ${e.expense_date || ""}
+${e.approved_by_name ? <div style="font-size:11.5px; color:var(--blue);">✍️ स्वीकृत: ${e.approved_by_name} (${e.approved_at || ""})</div> : ""}
+${e.paid_by_name ? <div style="font-size:11.5px; color:var(--green);">💸 भुगतान: ${e.paid_by_name} [${e.payment_mode || ""}] (${e.paid_at || ""})</div> : ""}
+${e.status === "PENDING_APPROVAL" && canApp ? <button class="btn btn-blue" style="margin-top:8px;" onclick="officerApprove(${e.id})">✅ Approve (स्वीकृत करें)</button> : ""}
+${(e.status === "PENDING_APPROVAL" || e.status === "APPROVED_BY_ADMIN") && canPay ? <div class="grid-2" style="margin-top:8px;"> <button class="btn btn-green" ${e.status !== "APPROVED_BY_ADMIN" ? "disabled" : ""} onclick="treasurerPay(${e.id}, 'CASH')">💵 Cash भुगतान</button> <button class="btn btn-blue" ${e.status !== "APPROVED_BY_ADMIN" ? "disabled" : ""} onclick="treasurerPay(${e.id}, 'UPI')">📲 UPI भुगतान</button> </div> : ""}
+
+).join("")} ;
+}
+}
+async function submitMemberExpense() {
+const head = (document.getElementById("mExpHead").value || "मुनि विहार सेवा").trim();
+const amt = Number(document.getElementById("mExpAmt").value || 0);
+const det = (document.getElementById("mExpDet").value || "").trim();
+if (amt <= 0) { alert("कृपया सही राशि लिखें।"); return; }
+const today = new Date().toLocaleDateString("en-GB").replace(///g, "-");
+const ok = await sbPost("team_expenses", {
+session: "2026-27", title: head, expense_head: head, amount: amt, details: det,
+expense_date: today, spent_by_id: currentUser.id, spent_by_name: currentUser.sadasya_name,
+spent_by_sign: currentUser.signature_url || currentUser.sadasya_name, status: "PENDING_APPROVAL"
+});
+if (ok) {
+alert("✅ व्यय दर्ज हो गया (अध्यक्ष/महामंत्री स्वीकृति हेतु भेजा गया)!");
+await loadAllData();
+}
+}
+async function officerApprove(expId) {
+const nowStr = new Date().toLocaleString("en-IN");
+const ok = await sbPatch("team_expenses?id=eq." + expId, {
+status: "APPROVED_BY_ADMIN",
+approved_by_name: currentUser.sadasya_name,
+approved_by_pad: currentUser.pad || "",
+approved_by_sign: currentUser.signature_url || currentUser.sadasya_name,
+approved_at: nowStr
+});
+if (ok) { alert("✅ व्यय स्वीकृत हो गया!"); await loadAllData(); }
+}
+async function treasurerPay(expId, mode) {
+const nowStr = new Date().toLocaleString("en-IN");
+const ok = await sbPatch("team_expenses?id=eq." + expId, {
+status: "PAID_BY_TREASURER",
+paid_by_name: currentUser.sadasya_name,
+paid_by_sign: currentUser.signature_url || currentUser.sadasya_name,
+paid_at: nowStr,
+payment_mode: mode
+});
+if (ok) { alert("💸 " + mode + " भुगतान दर्ज हो गया!"); await loadAllData(); }
+}
+function renderDirectory() {
+const q = (document.getElementById("dirSearch").value || "").trim().toLowerCase();
+const list = allMembers.filter(m =>
+!q || (m.sadasya_name || "").toLowerCase().includes(q) ||
+(m.city || "").toLowerCase().includes(q) ||
+(m.pad || "").toLowerCase().includes(q) ||
+(m.contact_number || "").includes(q)
+);
+document.getElementById("directoryList").innerHTML = list.map(m => <div class="card"> <div class="row-between"> <div> <strong>${m.sadasya_name || ""}</strong> <span class="badge badge-orange">${m.pad || "सदस्य"}</span> <div style="font-size:12px; color:#555; margin-top:3px;">📍 ${m.city || m.address || "-"} &nbsp;|&nbsp; 📞 ${m.contact_number || ""}</div> </div> <div style="display:flex; gap:6px;"> ${m.contact_number ?📞: ""} ${m.contact_number ?💬: ""} </div> </div> </div>).join("") || <div class="card">कोई सदस्य नहीं मिला।</div>;
+}
+window.addEventListener("DOMContentLoaded", function() {
+try {
+const saved = localStorage.getItem("jc_iphone_user");
+if (saved) {
+currentUser = JSON.parse(saved);
+if (currentUser && currentUser.id) enterApp();
+}
+} catch (_) {}
+});
+Let's give this clean, exact replacement right now in Hinglish! No external search needed.**`SUPABASE_KEY` तो बिल्कुल सही लगी है (`image_x7HYN3.png` — `...YRK38Kw";`)! बस `let currentUser = null;` से लेकर नीचे `</html>` तक को नीचे दिए गए कोड से बदल दें — इसमें `window.onerror` और सभी ब्रैकेट 100% साफ़ हैं:**
+
+```javascript
+  window.onerror = function(msg, src, line) {
+    var e = document.getElementById("loginError");
+    if (e) e.textContent = "JS Error (Line " + line + "): " + msg;
+  };
+
+  let currentUser = null;
+  let allMembers = [];
+  let allExpenses = [];
+  let allCollections = [];
+  let allVihars = [];
+
+  function headers() {
+    return {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    };
+  }
+
+  function isTopFour(padStr) {
+    const p = (padStr || "").toLowerCase();
+    return p.includes("अध्यक्ष") || p.includes("adhyaksh") ||
+           p.includes("महामंत्री") || p.includes("mahamantri") ||
+           p.includes("कोषाध्यक्ष") || p.includes("koshadhyaksh") || p.includes("treasurer") ||
+           p.includes("संरक्षक") || p.includes("sanrakshak");
+  }
+
+  function isApprover(padStr) {
+    const p = (padStr || "").toLowerCase();
+    return p.includes("अध्यक्ष") || p.includes("adhyaksh") ||
+           p.includes("महामंत्री") || p.includes("mahamantri");
+  }
+
+  function isTreasurer(padStr) {
+    const p = (padStr || "").toLowerCase();
+    return p.includes("कोषाध्यक्ष") || p.includes("koshadhyaksh") || p.includes("treasurer");
+  }
+
+  async function sbGet(path) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: headers() });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  }
+
+  async function sbPatch(path, body) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: "PATCH", headers: headers(), body: JSON.stringify(body)
+    });
+    return res.ok;
+  }
+
+  async function sbPost(path, body) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: "POST", headers: headers(), body: JSON.stringify(body)
+    });
+    return res.ok;
+  }
+
+  async function handleLogin() {
+    const mob = (document.getElementById("mobileInput").value || "").replace(/\D/g, "").slice(-10);
+    const errEl = document.getElementById("loginError");
+    const btn = document.getElementById("loginBtn");
+    errEl.textContent = "";
+
+    if (mob.length !== 10) {
+      errEl.textContent = "कृपया सही 10 अंकों का मोबाइल नंबर लिखें।";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "जाँच हो रही है...";
+    try {
+      const rows = await sbGet("team_members?select=*");
+      const matched = (rows || []).find(r => {
+        const c1 = String(r.contact_number || "").replace(/\D/g, "").slice(-10);
+        const c2 = String(r.mobile || "").replace(/\D/g, "").slice(-10);
+        return c1 === mob || c2 === mob;
+      });
+      if (!matched) {
+        errEl.textContent = "यह मोबाइल नंबर टीम सूची में पंजीकृत नहीं है।";
+      } else {
+        currentUser = matched;
+        try { localStorage.setItem("jc_iphone_user", JSON.stringify(currentUser)); } catch (_) {}
+        enterApp();
+      }
+    } catch (e) {
+      errEl.textContent = "त्रुटि: " + (e.message || e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔒 प्रवेश करें";
+    }
+  }
+
+  function handleLogout() {
+    try { localStorage.removeItem("jc_iphone_user"); } catch (_) {}
+    currentUser = null;
+    document.getElementById("appScreen").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  }
+
+  function switchTab(name) {
+    ["Home", "Vihar", "Ledger", "Directory"].forEach(t => {
+      document.getElementById("tab" + t).classList.toggle("hidden", t !== name);
+      document.getElementById("nav" + t).classList.toggle("active", t === name);
+    });
+  }
+
+  async function enterApp() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    document.getElementById("topUserSub").textContent = (currentUser.sadasya_name || "") + " • " + (currentUser.pad || "सदस्य");
+    renderIdCard();
+    await loadAllData();
+  }
+
+  function renderIdCard() {
+    const u = currentUser;
+    document.getElementById("memberIdCard").innerHTML = `
+      <div class="row-between">
+        <div>
+          <span class="badge badge-orange">${u.pad || "सदस्य"}</span>
+          <h3 style="margin:6px 0 2px; font-size:19px; color:#bf360c;">${u.sadasya_name || ""}</h3>
+          <div style="font-size:13px; color:#4e342e;">📍 ${u.city || u.address || "ग्वालियर"} &nbsp;|&nbsp; 📞 ${u.contact_number || ""}</div>
+          ${u.blood_group ? `<div style="font-size:12px; margin-top:4px; color:#b71c1c; font-weight:700;">🩸 ब्लड ग्रुप: ${u.blood_group}</div>` : ""}
+        </div>
+        <div style="font-size:38px;">🪪</div>
+      </div>
+    `;
+  }
+
+  async function loadAllData() {
+    try {
+      const [members, expenses, collections, vihars] = await Promise.all([
+        sbGet("team_members?select=*&order=sadasya_name.asc").catch(() => []),
+        sbGet("team_expenses?select=*&order=id.desc").catch(() => []),
+        sbGet("fee_collections?select=*&order=id.desc").catch(() => []),
+        sbGet("vihar_updates?select=*&order=id.desc").catch(() => [])
+      ]);
+      allMembers = members || [];
+      allExpenses = expenses || [];
+      allCollections = collections || [];
+      allVihars = vihars || [];
+
+      renderHomeConfirmAndVihar();
+      renderViharList();
+      renderLedger();
+      renderDirectory();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function renderHomeConfirmAndVihar() {
+    const myId = currentUser.id;
+    const myConfirms = allExpenses.filter(e => e.spent_by_id === myId && e.status === "PAID_BY_TREASURER");
+    const box = document.getElementById("homeConfirmBox");
+    if (myConfirms.length === 0) {
+      box.innerHTML = "";
+    } else {
+      box.innerHTML = myConfirms.map(item => `
+        <div class="card" style="background:#e8f5e9; border:1.5px solid #66bb6a;">
+          <strong style="color:#1b5e20; font-size:15px;">💸 भुगतान प्राप्ति पुष्टि (${item.expense_head || item.title})</strong>
+          <p style="margin:6px 0 10px; font-size:13px; color:#222;">
+            कोषाध्यक्ष (${item.paid_by_name || "कोषाध्यक्ष"}) द्वारा <b>₹${Math.round(item.amount || 0)}</b> [${item.payment_mode || "CASH"}] का भुगतान कर दिया गया है।
+          </p>
+          <button class="btn btn-green" onclick="confirmPayout(${item.id})">✅ Confirm (राशि प्राप्त हुई)</button>
+        </div>
+      `).join("");
+    }
+
+    const prev = document.getElementById("homeViharPreview");
+    const firstVihar = allVihars.at(0);
+    if (!firstVihar) {
+      prev.innerHTML = "वर्तमान में कोई नया विहार संदेश नहीं है।";
+    } else {
+      prev.innerHTML = `<b>${firstVihar.title || firstVihar.muni_name || "मुनि विहार सूचना"}</b><br/>${firstVihar.details || firstVihar.route || firstVihar.current_location || ""}`;
+    }
+  }
+
+  async function confirmPayout(expId) {
+    const nowStr = new Date().toLocaleString("en-IN");
+    const ok = await sbPatch("team_expenses?id=eq." + expId, {
+      status: "CLEARED",
+      received_sign: currentUser.signature_url || currentUser.sadasya_name,
+      received_at: nowStr
+    });
+    if (ok) {
+      alert("✅ भुगतान प्राप्ति की पुष्टि और आपका डिजिटल हस्ताक्षर दर्ज हो गया!");
+      await loadAllData();
+    }
+  }
+
+  function renderViharList() {
+    const el = document.getElementById("viharList");
+    if (allVihars.length === 0) {
+      el.innerHTML = `<div class="card">कोई विहार अपडेट उपलब्ध नहीं है।</div>`;
+      return;
+    }
+    el.innerHTML = allVihars.map(v => `
+      <div class="card">
+        <strong style="font-size:15px; color:var(--primary-dark);">${v.muni_name || v.title || "मुनि विहार"}</strong>
+        <p style="margin:6px 0; font-size:13px;">${v.current_location || v.route || v.details || ""}</p>
+        ${v.contact_number ? `<a href="tel:${v.contact_number}" style="color:var(--green); font-weight:700; font-size:13px;">📞 संपर्क: ${v.contact_number}</a>` : ""}
+      </div>
+    `).join("");
+  }
+
+  function renderLedger() {
+    const el = document.getElementById("ledgerContent");
+    const officer = isTopFour(currentUser.pad);
+    const myId = currentUser.id;
+
+    if (!officer) {
+      const myDeposits = allCollections.filter(c => c.member_id === myId && c.status !== "REJECTED");
+      const myExps = allExpenses.filter(e => e.spent_by_id === myId);
+      const totalDep = myDeposits.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalRec = myExps.filter(x => x.status === "CLEARED" || x.status === "PAID_BY_TREASURER")
+                             .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      el.innerHTML = `
+        <h3 style="margin:0 0 10px; color:var(--green);">📒 मेरा व्यक्तिगत लेज़र (पासबुक)</h3>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="stat-box"><small>संस्था को कुल जमा</small><strong style="color:var(--green);">₹${Math.round(totalDep)}</strong></div>
+          <div class="stat-box"><small>व्यय भुगतान प्राप्त</small><strong style="color:var(--blue);">₹${Math.round(totalRec)}</strong></div>
+        </div>
+        <div class="card" style="background:#fff8e1;">
+          <strong style="color:var(--primary-dark);">📤 अपना नया व्यय दर्ज करें</strong>
+          <input id="mExpHead" class="input" style="margin-top:8px;" value="मुनि विहार सेवा" placeholder="व्यय मद (जैसे: मुनि विहार सेवा)" />
+          <input id="mExpAmt" class="input" type="number" placeholder="राशि (₹) *" />
+          <input id="mExpDet" class="input" placeholder="विवरण / टिप्पणी" />
+          <button class="btn" onclick="submitMemberExpense()">📤 व्यय दर्ज करें</button>
+        </div>
+        <h4>📥 मेरे द्वारा जमा राशि (${myDeposits.length})</h4>
+        ${myDeposits.map(d => `
+          <div class="card">
+${d.income_head || "वार्षिक सदस्यता शुल्क"} • ₹${Math.round(d.amount || 0)}${d.status === "PENDING" ? "⏳ Pending" : "✅ स्वीकृत"}
+सत्र: ${d.session || ""} | रसीद नं.: ${d.receipt_number || "-"}
+
+).join("") || कोई जमा प्रविष्टि नहीं है।} <h4>📤 मेरे व्यय (${myExps.length})</h4> ${myExps.map(e => 
+
+${e.expense_head || e.title} • ₹${Math.round(e.amount || 0)}${e.status === "CLEARED" || e.status === "PAID_BY_TREASURER" ? "✅ राशि प्राप्त हुई" : (e.status === "APPROVED_BY_ADMIN" ? "✅ Approved" : "⏳ Pending")}
+दिनांक: ${e.expense_date || ""} ${e.paid_by_name ? "| भुगतानकर्ता: " + e.paid_by_name : ""}
+
+).join("") || कोई व्यय प्रविष्टि नहीं है।} ;
+} else {
+const validInc = allCollections.filter(c => c.status !== "REJECTED").reduce((s, x) => s + Number(x.amount || 0), 0);
+const validExp = allExpenses.filter(e => e.status === "CLEARED" || e.status === "PAID_BY_TREASURER").reduce((s, x) => s + Number(x.amount || 0), 0);
+const netBal = validInc - validExp;
+const canApp = isApprover(currentUser.pad);
+const canPay = isTreasurer(currentUser.pad);
+el.innerHTML = <h3 style="margin:0 0 10px; color:var(--green);">🏛️ कोषाध्यक्ष एवं पदाधिकारी कोष डैशबोर्ड</h3> <div class="grid-2" style="margin-bottom:12px;"> <div class="stat-box"><small>कुल आय (Income)</small><strong style="color:var(--green);">₹${Math.round(validInc)}</strong></div> <div class="stat-box"><small>कुल व्यय (Vyay)</small><strong style="color:#c62828;">₹${Math.round(validExp)}</strong></div> </div> <div class="card" style="background:#e8f5e9;"> <div class="row-between"><strong>नेट शेष कोष (Balance):</strong><strong style="font-size:20px; color:var(--green);">₹${Math.round(netBal)}</strong></div> </div> <h4>📋 सभी व्यय एवं स्वीकृति (${allExpenses.length})</h4> ${allExpenses.map(e =>
+
+
+${e.expense_head || e.title} • ₹${Math.round(e.amount || 0)}
+<span class="badge ${e.status === "CLEARED" || e.status === "PAID_BY_TREASURER" ? "badge-green" : "badge-orange"}">
+${e.status === "CLEARED" || e.status === "PAID_BY_TREASURER" ? "✅ राशि प्राप्त हुई" : (e.status === "APPROVED_BY_ADMIN" ? "✅ Approved" : "⏳ Pending Approval")}
+
+
+खर्चकर्ता: ${e.spent_by_name || ""} | 📅 ${e.expense_date || ""}
+${e.approved_by_name ? <div style="font-size:11.5px; color:var(--blue);">✍️ स्वीकृत: ${e.approved_by_name} (${e.approved_at || ""})</div> : ""}
+${e.paid_by_name ? <div style="font-size:11.5px; color:var(--green);">💸 भुगतान: ${e.paid_by_name} [${e.payment_mode || ""}] (${e.paid_at || ""})</div> : ""}
+${e.status === "PENDING_APPROVAL" && canApp ? <button class="btn btn-blue" style="margin-top:8px;" onclick="officerApprove(${e.id})">✅ Approve (स्वीकृत करें)</button> : ""}
+${(e.status === "PENDING_APPROVAL" || e.status === "APPROVED_BY_ADMIN") && canPay ? <div class="grid-2" style="margin-top:8px;"> <button class="btn btn-green" ${e.status !== "APPROVED_BY_ADMIN" ? "disabled" : ""} onclick="treasurerPay(${e.id}, 'CASH')">💵 Cash भुगतान</button> <button class="btn btn-blue" ${e.status !== "APPROVED_BY_ADMIN" ? "disabled" : ""} onclick="treasurerPay(${e.id}, 'UPI')">📲 UPI भुगतान</button> </div> : ""}
+
+).join("")} ;
+}
+}
+async function submitMemberExpense() {
+const head = (document.getElementById("mExpHead").value || "मुनि विहार सेवा").trim();
+const amt = Number(document.getElementById("mExpAmt").value || 0);
+const det = (document.getElementById("mExpDet").value || "").trim();
+if (amt <= 0) { alert("कृपया सही राशि लिखें।"); return; }
+const today = new Date().toLocaleDateString("en-GB").replace(///g, "-");
+const ok = await sbPost("team_expenses", {
+session: "2026-27", title: head, expense_head: head, amount: amt, details: det,
+expense_date: today, spent_by_id: currentUser.id, spent_by_name: currentUser.sadasya_name,
+spent_by_sign: currentUser.signature_url || currentUser.sadasya_name, status: "PENDING_APPROVAL"
+});
+if (ok) {
+alert("✅ व्यय दर्ज हो गया (अध्यक्ष/महामंत्री स्वीकृति हेतु भेजा गया)!");
+await loadAllData();
+}
+}
+async function officerApprove(expId) {
+const nowStr = new Date().toLocaleString("en-IN");
+const ok = await sbPatch("team_expenses?id=eq." + expId, {
+status: "APPROVED_BY_ADMIN",
+approved_by_name: currentUser.sadasya_name,
+approved_by_pad: currentUser.pad || "",
+approved_by_sign: currentUser.signature_url || currentUser.sadasya_name,
+approved_at: nowStr
+});
+if (ok) { alert("✅ व्यय स्वीकृत हो गया!"); await loadAllData(); }
+}
+async function treasurerPay(expId, mode) {
+const nowStr = new Date().toLocaleString("en-IN");
+const ok = await sbPatch("team_expenses?id=eq." + expId, {
+status: "PAID_BY_TREASURER",
+paid_by_name: currentUser.sadasya_name,
+paid_by_sign: currentUser.signature_url || currentUser.sadasya_name,
+paid_at: nowStr,
+payment_mode: mode
+});
+if (ok) { alert("💸 " + mode + " भुगतान दर्ज हो गया!"); await loadAllData(); }
+}
+function renderDirectory() {
+const q = (document.getElementById("dirSearch").value || "").trim().toLowerCase();
+const list = allMembers.filter(m =>
+!q || (m.sadasya_name || "").toLowerCase().includes(q) ||
+(m.city || "").toLowerCase().includes(q) ||
+(m.pad || "").toLowerCase().includes(q) ||
+(m.contact_number || "").includes(q)
+);
+document.getElementById("directoryList").innerHTML = list.map(m => <div class="card"> <div class="row-between"> <div> <strong>${m.sadasya_name || ""}</strong> <span class="badge badge-orange">${m.pad || "सदस्य"}</span> <div style="font-size:12px; color:#555; margin-top:3px;">📍 ${m.city || m.address || "-"} &nbsp;|&nbsp; 📞 ${m.contact_number || ""}</div> </div> <div style="display:flex; gap:6px;"> ${m.contact_number ?📞: ""} ${m.contact_number ?💬: ""} </div> </div> </div>).join("") || <div class="card">कोई सदस्य नहीं मिला।</div>;
+}
+window.addEventListener("DOMContentLoaded", function() {
+try {
+const saved = localStorage.getItem("jc_iphone_user");
+if (saved) {
+currentUser = JSON.parse(saved);
+if (currentUser && currentUser.id) enterApp();
+}
+} catch (_) {}
+});
